@@ -1,42 +1,51 @@
-// SkyMemories — galeria demonstracyjna. Po wdrożeniu API pobierze listę z Worker.
-const API_BASE = ""; // Wpisz adres Cloudflare Worker po wdrożeniu.
-const gallery = document.querySelector("#gallery");
-const dialog = document.querySelector("#video-dialog");
-const video = document.querySelector("#video");
-document.querySelector("#year").textContent = new Date().getFullYear();
-
-async function loadVideos(){
-  if(!API_BASE){ return; }
-  try{
-    const response = await fetch(`${API_BASE}/api/videos`);
-    if(!response.ok) throw new Error("Nie udało się pobrać galerii");
-    const items = await response.json();
-    renderVideos(items);
-  }catch(error){ console.error(error); }
-}
-function renderVideos(items){
-  gallery.innerHTML = "";
-  if(!items.length){ gallery.innerHTML = '<article class="empty-state"><h3>Galeria jest jeszcze pusta</h3><p>Wróć tu, gdy autor doda pierwsze nagrania.</p></article>'; return; }
-  for(const item of items){
-    const card = document.createElement("article");
-    card.className = "video-card"; card.dataset.category = item.category || "inne";
-    const img = document.createElement("img"); img.src = item.thumbnailUrl || "assets/placeholder.svg"; img.alt = "";
-    const info = document.createElement("div"); info.className = "card-info";
-    const title = document.createElement("h3"); title.textContent = item.title;
-    const desc = document.createElement("p"); desc.textContent = `${item.width || 3840} × ${item.height || 2160} · ${item.fps || 60} FPS`;
-    info.append(title,desc); card.append(img,info);
-    card.addEventListener("click",()=>openVideo(item)); gallery.append(card);
+// SkyMemories — zastępuje cały plik app.js w głównym katalogu GitHub Pages
+(() => {
+  const api = 'https://skymemories-api.bastek69610-2017.workers.dev';
+  const gallery = document.getElementById('gallery');
+  const admin = document.querySelector('.admin-link');
+  if (admin) admin.href = api + '/admin';
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = 'Szukaj po tytule lub dacie';
+  search.setAttribute('aria-label',search.placeholder);
+  search.style.cssText = 'background:#111c22;color:white;border:1px solid #35454a;border-radius:8px;padding:13px;width:min(100%,420px);margin-bottom:20px;font-size:16px';
+  gallery.before(search);
+  const filters = document.querySelector('.filters');
+  const other = document.createElement('button');
+  other.className='filter'; other.dataset.filter='inne'; other.textContent='Pozostałe';
+  filters.append(other);
+  let selected='all', videos=[];
+  function render(){
+    const q=search.value.toLowerCase().trim();
+    gallery.replaceChildren();
+    for(const v of videos){
+      const date=v.recorded_on.split('-').reverse().join('.');
+      if(selected!=='all' && selected!==v.category)continue;
+      if(!(v.title+' '+v.recorded_on+' '+date).toLowerCase().includes(q))continue;
+      const link=document.createElement('a');
+      link.className='video-card'; link.href=api+'/film/'+v.id;
+      const img=new Image();
+      img.src=v.thumbnailUrl||'assets/placeholder.svg'; img.alt=''; img.loading='lazy';
+      const text=document.createElement('div');text.className='card-info';
+      const title=document.createElement('h3');title.textContent=v.title;
+      const when=document.createElement('p');when.textContent=date;
+      text.append(title,when);link.append(img,text);gallery.append(link);
+    }
+    if(!gallery.children.length)gallery.textContent=videos.length?'Brak wyników.':'Tu pojawią się pierwsze filmy.';
   }
-}
-function openVideo(item){
-  document.querySelector("#video-title").textContent = item.title;
-  document.querySelector("#video-quality").textContent = "Oryginalny plik · bez transkodowania";
-  video.src = item.playbackUrl; dialog.showModal();
-}
-document.querySelector(".close").addEventListener("click",()=>{video.pause();video.removeAttribute("src");video.load();dialog.close();});
-dialog.addEventListener("click",e=>{if(e.target===dialog){video.pause();video.removeAttribute("src");video.load();dialog.close();}});
-document.querySelectorAll(".filter").forEach(button=>button.addEventListener("click",()=>{
-  document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===button));
-  document.querySelectorAll(".video-card").forEach(card=>card.hidden=button.dataset.filter!=="all"&&card.dataset.category!==button.dataset.filter);
-}));
-loadVideos();
+  filters.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+    selected=button.dataset.filter;
+    filters.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b===button));
+    render();
+  });
+  search.oninput=render;
+  gallery.textContent='Ładowanie nagrań…';
+  fetch(api+'/api/videos').then(r=>{
+    if(!r.ok)throw Error();
+    return r.json();
+  }).then(data=>{
+    if(!Array.isArray(data))throw Error();
+    videos=data; render();
+  }).catch(()=>{gallery.textContent='Nie udało się pobrać filmów. Odśwież stronę za chwilę.'});
+})();
