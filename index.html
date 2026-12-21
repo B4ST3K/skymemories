@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="SkyMemories — wspomnienia zapisane z lotu.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080d12">
+  <title>SkyMemories — wspomnienia zapisane z lotu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>Sky<span>Memories</span></span></a>
+    <nav><a href="#filmy">Filmy</a><a href="#o-projekcie">O projekcie</a></nav>
+    <a class="admin-link" href="#admin">Panel autora <span>↗</span></a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-image"></div><div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow">DRONE FOOTAGE · 4K · 60 FPS</p>
+        <h1>Wspomnienia<br><em>zapisane z lotu.</em></h1>
+        <p class="hero-copy">Miejsca, chwile i widoki, do których warto wracać.</p>
+        <a class="primary-btn" href="#filmy">Odkryj nagrania <span>↓</span></a>
+      </div>
+      <div class="hero-note"><span class="pulse"></span> AUTORSKA GALERIA UJĘĆ Z POWIETRZA</div>
+    </section>
+
+    <section class="gallery-section" id="filmy">
+      <div class="section-heading">
+        <div><p class="eyebrow">KOLEKCJA</p><h2>Ostatnie <em>wspomnienia</em></h2></div>
+        <p class="muted">Wybrane kadry uchwycone z innej perspektywy.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtr kategorii">
+        <button class="filter active" data-filter="all">Wszystkie</button>
+        <button class="filter" data-filter="natura">Natura</button>
+        <button class="filter" data-filter="miasta">Miasta</button>
+        <button class="filter" data-filter="podroze">Podróże</button>
+      </div>
+      <div class="gallery" id="gallery">
+        <article class="empty-state"><div class="empty-icon">✧</div><h3>Tu pojawią się Twoje filmy</h3><p>Po podłączeniu magazynu R2 dodasz nagrania z panelu autora. Oryginały pozostaną bez zmian.</p></article>
+      </div>
+    </section>
+
+    <section class="manifesto" id="o-projekcie">
+      <p class="eyebrow">SKYMEMORIES</p><h2>Nie tylko nagrania.<br><em>Chwile, które zostają.</em></h2>
+      <p>Galeria prywatnych wspomnień udostępniana znajomym przez link.</p>
+    </section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">S</span><span>Sky<span>Memories</span></span></a><span>Wspomnienia zapisane z lotu.</span><span>© <span id="year"></span> SkyMemories</span></footer>
+  <dialog id="video-dialog"><button class="close" aria-label="Zamknij">×</button><video id="video" controls playsinline preload="metadata"></video><div class="video-meta"><strong id="video-title"></strong><span id="video-quality">Oryginalny plik</span></div></dialog>
+  <script src="app.js"></script>
+</body></html>

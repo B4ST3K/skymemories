@@ -1,0 +1,15 @@
+name = "skymemories-api"
+main = "src/index.js"
+compatibility_date = "2026-12-19"
+
+[[r2_buckets]]
+binding = "VIDEOS"
+bucket_name = "skymemories-videos"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skymemories"
+database_id = "UZUPELNIJ_ID_BAZY"
+
+[vars]
+ALLOWED_ORIGIN = "https://TWOJ_LOGIN.github.io"
